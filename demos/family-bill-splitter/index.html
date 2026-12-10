@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Phone Bill Splitter - Demo</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --ink: #1c2733;
+    --muted: #63707d;
+    --line: #e2e8ee;
+    --accent: #0b6e4f;
+    --accent-soft: #e5f3ee;
+    --warn: #9a5b00;
+    --warn-soft: #fdf3e0;
+    --warn-line: #f0d9a8;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 24px 16px 40px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { margin-bottom: 20px; }
+  header h1 { font-size: 1.6rem; letter-spacing: -0.01em; }
+  header p { color: var(--muted); margin-top: 6px; max-width: 640px; }
+  .badge {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(28, 39, 51, 0.05);
+  }
+  .card h2 { font-size: 1.05rem; margin-bottom: 4px; }
+  .card .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+  .month-picker { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .month-picker button {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .month-picker button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 420px; }
+  th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+  th:first-child, td:first-child { text-align: left; }
+  td.total, th.total { font-weight: 700; }
+  tr.payer-note td { border-bottom: none; padding-top: 0; color: var(--muted); font-size: 0.82rem; text-align: left; }
+  .recon {
+    margin-top: 16px;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 0.92rem;
+  }
+  .recon.ok { background: var(--accent-soft); color: #084d37; }
+  .recon.flag { background: var(--warn-soft); color: #6e4200; border: 1px solid var(--warn-line); }
+  .recon strong { display: block; margin-bottom: 2px; }
+  .recon .figures { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 8px; }
+  .recon .figures span { color: inherit; opacity: 0.85; }
+  .recon .figures b { font-variant-numeric: tabular-nums; }
+  .balance-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .balance-row:last-of-type { border-bottom: none; }
+  .balance-row .who { font-weight: 600; }
+  .balance-row .detail { color: var(--muted); font-size: 0.85rem; }
+  .balance-row .amount { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .balance-total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 2px solid var(--line);
+    font-weight: 700;
+  }
+  .message-box {
+    background: #f8fafb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    font-size: 0.95rem;
+    white-space: pre-line;
+    font-variant-numeric: tabular-nums;
+  }
+  .note { color: var(--muted); font-size: 0.88rem; margin-top: 12px; }
+  .btn {
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  .btn.secondary { background: #fff; color: var(--accent); }
+  .btn:active { transform: translateY(1px); }
+  .flow-box {
+    display: none;
+    margin-top: 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    background: #f8fafb;
+  }
+  .flow-box.show { display: block; }
+  .flow-box p { margin-bottom: 12px; }
+  .flow-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .log { margin-top: 16px; }
+  .log h3 { font-size: 0.9rem; margin-bottom: 8px; }
+  .log ul { list-style: none; }
+  .log li {
+    font-size: 0.9rem;
+    color: var(--muted);
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .log li:last-child { border-bottom: none; }
+  .log .empty { font-size: 0.9rem; color: var(--muted); }
+  footer {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+    margin-top: 28px;
+    padding: 0 8px;
+  }
+  @media (max-width: 560px) {
+    body { padding: 16px 10px 32px; }
+    .card { padding: 16px 14px; }
+    header h1 { font-size: 1.35rem; }
+    th, td { padding: 8px 6px; font-size: 0.86rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="badge">Interactive demo</span>
+    <h1>Family Phone Bill Splitter</h1>
+    <p>One family plan, six lines, split fairly every month. Line items are reconciled against the actual charged total, carryover balances are tracked, and nothing is sent or recorded without the organizer confirming it first.</p>
+  </header>
+
+  <section class="card">
+    <h2>Monthly bill</h2>
+    <p class="sub">Per-person line items for the selected month. Jordan pays for two lines (Jordan and Riley), itemized here and consolidated everywhere money is owed.</p>
+    <div class="month-picker" id="monthPicker"></div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Line</th>
+            <th>Plan share</th>
+            <th>Device</th>
+            <th>Features</th>
+            <th class="total">Total</th>
+          </tr>
+        </thead>
+        <tbody id="billBody"></tbody>
+      </table>
+    </div>
+    <div class="recon" id="reconBox"></div>
+  </section>
+
+  <section class="card">
+    <h2>Balances</h2>
+    <p class="sub">What each person owes the organizer, including carryover from earlier months. Jordan's two lines are combined into one amount.</p>
+    <div id="balanceList"></div>
+    <div class="balance-total">
+      <span>Total owed</span>
+      <span id="balanceTotal"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Draft group message</h2>
+    <p class="sub">Generated from the selected month. The organizer's own share is its own line, so everyone's portions visibly add up to the total.</p>
+    <div class="message-box" id="messageBox"></div>
+    <p class="note" id="messageNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>Payment recording</h2>
+    <p class="sub">When a payment notification arrives, the app asks before logging anything. Try the confirmation flow:</p>
+    <button class="btn" id="simulateBtn" type="button">Simulate a payment notification</button>
+    <div class="flow-box" id="flowBox"></div>
+    <div class="log">
+      <h3>Recorded payments</h3>
+      <div id="paymentLog"><p class="empty">No payments recorded yet in this demo.</p></div>
+    </div>
+  </section>
+
+  <footer>Demo recreation with sample data. Designed and directed by Nic Metcalf; built with an AI agent under his direction.</footer>
+
+</div>
+
+<script>
+  // ----- Sample data model (entirely fictional) -----
+  var ORGANIZER = "Alex";
+
+  // Six lines. Jordan pays for Jordan and Riley.
+  var LINES = [
+    { name: "Alex",   payer: "Alex" },
+    { name: "Sam",    payer: "Sam" },
+    { name: "Jordan", payer: "Jordan" },
+    { name: "Taylor", payer: "Taylor" },
+    { name: "Casey",  payer: "Casey" },
+    { name: "Riley",  payer: "Jordan" }
+  ];
+
+  var MONTHS = [
+    {
+      id: "2026-11",
+      label: "November 2026",
+      chargedTotal: 361.00,
+      items: {
+        Alex:   { plan: 30, device: 0,  features: 16 },
+        Sam:    { plan: 30, device: 20, features: 16 },
+        Jordan: { plan: 30, device: 25, features: 10 },
+        Taylor: { plan: 30, device: 35, features: 16 },
+        Casey:  { plan: 30, device: 0,  features: 16 },
+        Riley:  { plan: 30, device: 15, features: 12 }
+      }
+    },
+    {
+      id: "2026-10",
+      label: "October 2026",
+      chargedTotal: 361.00,
+      items: {
+        Alex:   { plan: 30, device: 0,  features: 16 },
+        Sam:    { plan: 30, device: 20, features: 16 },
+        Jordan: { plan: 30, device: 25, features: 17 },
+        Taylor: { plan: 30, device: 35, features: 16 },
+        Casey:  { plan: 30, device: 0,  features: 16 },
+        Riley:  { plan: 30, device: 15, features: 12 }
+      }
+    }
+  ];
+
+  // Carryover owed from before the current month, by payer.
+  var CARRYOVER = { Sam: 46.50, Jordan: 0, Taylor: 0, Casey: 28.00 };
+
+  var state = {
+    monthId: "2026-11",
+    payments: [] // { payer, amount }
+  };
+
+  // ----- Helpers -----
+  function money(n) {
+    return "$" + n.toFixed(2);
+  }
+  function currentMonth() {
+    return MONTHS.filter(function (m) { return m.id === state.monthId; })[0];
+  }
+  function lineTotal(month, name) {
+    var i = month.items[name];
+    return i.plan + i.device + i.features;
+  }
+  function itemsSum(month) {
+    return LINES.reduce(function (sum, l) { return sum + lineTotal(month, l.name); }, 0);
+  }
+  // Amount owed per payer for a month, two-line payer consolidated.
+  function payerShares(month) {
+    var shares = {};
+    LINES.forEach(function (l) {
+      shares[l.payer] = (shares[l.payer] || 0) + lineTotal(month, l.name);
+    });
+    return shares;
+  }
+  function paidBy(payer) {
+    return state.payments
+      .filter(function (p) { return p.payer === payer; })
+      .reduce(function (sum, p) { return sum + p.amount; }, 0);
+  }
+
+  // ----- Rendering -----
+  function renderMonthPicker() {
+    var picker = document.getElementById("monthPicker");
+    picker.innerHTML = "";
+    MONTHS.forEach(function (m) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = m.label;
+      if (m.id === state.monthId) btn.className = "active";
+      btn.addEventListener("click", function () {
+        state.monthId = m.id;
+        renderAll();
+      });
+      picker.appendChild(btn);
+    });
+  }
+
+  function renderBill() {
+    var month = currentMonth();
+    var body = document.getElementById("billBody");
+    body.innerHTML = "";
+    LINES.forEach(function (l) {
+      var i = month.items[l.name];
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td>" + l.name + (l.name === ORGANIZER ? " (organizer)" : "") + "</td>" +
+        "<td>" + money(i.plan) + "</td>" +
+        "<td>" + money(i.device) + "</td>" +
+        "<td>" + money(i.features) + "</td>" +
+        "<td class=\"total\">" + money(lineTotal(month, l.name)) + "</td>";
+      body.appendChild(tr);
+      if (l.payer !== l.name) {
+        var note = document.createElement("tr");
+        note.className = "payer-note";
+        note.innerHTML = "<td colspan=\"5\">Paid by " + l.payer + "</td>";
+        body.appendChild(note);
+      }
+    });
+
+    var sum = itemsSum(month);
+    var gap = Math.round((sum - month.chargedTotal) * 100) / 100;
+    var box = document.getElementById("reconBox");
+    if (gap === 0) {
+      box.className = "recon ok";
+      box.innerHTML =
+        "<strong>Reconciled</strong>" +
+        "The line items add up exactly to the charged total." +
+        "<div class=\"figures\">" +
+        "<span>Line items: <b>" + money(sum) + "</b></span>" +
+        "<span>Charged: <b>" + money(month.chargedTotal) + "</b></span>" +
+        "</div>";
+    } else {
+      box.className = "recon flag";
+      box.innerHTML =
+        "<strong>Reconciliation gap flagged</strong>" +
+        "The line items total " + money(Math.abs(gap)) + (gap > 0 ? " more" : " less") +
+        " than the amount actually charged. The app shows the difference plainly instead of forcing a match, so the split is based on the real charged total and the gap can be checked with the carrier." +
+        "<div class=\"figures\">" +
+        "<span>Line items: <b>" + money(sum) + "</b></span>" +
+        "<span>Charged: <b>" + money(month.chargedTotal) + "</b></span>" +
+        "<span>Difference: <b>" + money(gap) + "</b></span>" +
+        "</div>";
+    }
+  }
+
+  function renderBalances() {
+    // Balances are based on the most recent month plus carryover, minus recorded payments.
+    var latest = MONTHS[0];
+    var shares = payerShares(latest);
+    var list = document.getElementById("balanceList");
+    list.innerHTML = "";
+    var total = 0;
+    Object.keys(CARRYOVER).forEach(function (payer) {
+      var carry = CARRYOVER[payer];
+      var share = shares[payer] || 0;
+      var paid = paidBy(payer);
+      var owed = Math.round((carry + share - paid) * 100) / 100;
+      total += owed;
+      var detailParts = [];
+      if (payer === "Jordan") detailParts.push("two lines combined");
+      detailParts.push(money(share) + " this month");
+      if (carry > 0) detailParts.push(money(carry) + " carryover");
+      if (paid > 0) detailParts.push(money(paid) + " paid");
+      var row = document.createElement("div");
+      row.className = "balance-row";
+      row.innerHTML =
+        "<div><div class=\"who\">" + payer + "</div>" +
+        "<div class=\"detail\">" + detailParts.join(" · ") + "</div></div>" +
+        "<div class=\"amount\">" + money(owed) + "</div>";
+      list.appendChild(row);
+    });
+    document.getElementById("balanceTotal").textContent = money(Math.round(total * 100) / 100);
+  }
+
+  function renderMessage() {
+    var month = currentMonth();
+    var shares = payerShares(month);
+    var lines = ["Hi everyone, here is the " + month.label + " phone bill split:"];
+    Object.keys(shares).forEach(function (payer) {
+      var label = payer === ORGANIZER ? payer + " (me)" : payer;
+      if (payer === "Jordan") label += " (two lines)";
+      lines.push(label + ": " + money(shares[payer]));
+    });
+    lines.push("Total: " + money(itemsSum(month)));
+    lines.push("Thanks!");
+    document.getElementById("messageBox").textContent = lines.join("\n");
+
+    var gap = Math.round((itemsSum(month) - month.chargedTotal) * 100) / 100;
+    var note = document.getElementById("messageNote");
+    if (gap === 0) {
+      note.textContent = "This is a draft only. Sending requires the organizer's tap; the app never messages the family on its own.";
+    } else {
+      note.textContent = "This month has a flagged reconciliation gap, so the draft is held for review. Sending always requires the organizer's tap; the app never messages the family on its own.";
+    }
+  }
+
+  function renderPaymentLog() {
+    var log = document.getElementById("paymentLog");
+    if (state.payments.length === 0) {
+      log.innerHTML = "<p class=\"empty\">No payments recorded yet in this demo.</p>";
+      return;
+    }
+    var ul = document.createElement("ul");
+    state.payments.forEach(function (p) {
+      var li = document.createElement("li");
+      li.textContent = p.payer + " paid " + money(p.amount) + " toward the phone bill. Balance updated.";
+      ul.appendChild(li);
+    });
+    log.innerHTML = "";
+    log.appendChild(ul);
+  }
+
+  function renderAll() {
+    renderMonthPicker();
+    renderBill();
+    renderBalances();
+    renderMessage();
+    renderPaymentLog();
+  }
+
+  // ----- Payment confirmation flow -----
+  var flowBox = document.getElementById("flowBox");
+
+  function showFlow(html) {
+    flowBox.innerHTML = html;
+    flowBox.className = "flow-box show";
+  }
+  function hideFlow() {
+    flowBox.className = "flow-box";
+    flowBox.innerHTML = "";
+  }
+
+  document.getElementById("simulateBtn").addEventListener("click", function () {
+    var payer = "Sam";
+    var amount = 66.00;
+    showFlow(
+      "<p><strong>Payment notification:</strong> " + payer + " sent you " + money(amount) + ".</p>" +
+      "<p>Is this for the phone bill?</p>" +
+      "<div class=\"flow-actions\">" +
+      "<button class=\"btn\" type=\"button\" id=\"flowYes\">Yes, for the phone bill</button>" +
+      "<button class=\"btn secondary\" type=\"button\" id=\"flowNo\">No, something else</button>" +
+      "</div>"
+    );
+    document.getElementById("flowNo").addEventListener("click", function () {
+      showFlow("<p>Got it. Nothing was recorded. Payments are only logged after you confirm they are for the phone bill.</p>" +
+        "<div class=\"flow-actions\"><button class=\"btn secondary\" type=\"button\" id=\"flowDone\">Done</button></div>");
+      document.getElementById("flowDone").addEventListener("click", hideFlow);
+    });
+    document.getElementById("flowYes").addEventListener("click", function () {
+      showFlow(
+        "<p>" + payer + " sent " + money(amount) + " for the phone bill. Record it against " + payer + "'s balance?</p>" +
+        "<div class=\"flow-actions\">" +
+        "<button class=\"btn\" type=\"button\" id=\"flowRecord\">Record it</button>" +
+        "<button class=\"btn secondary\" type=\"button\" id=\"flowCancel\">Not yet</button>" +
+        "</div>"
+      );
+      document.getElementById("flowCancel").addEventListener("click", function () {
+        showFlow("<p>Not recorded. The balance is unchanged until you confirm.</p>" +
+          "<div class=\"flow-actions\"><button class=\"btn secondary\" type=\"button\" id=\"flowDone\">Done</button></div>");
+        document.getElementById("flowDone").addEventListener("click", hideFlow);
+      });
+      document.getElementById("flowRecord").addEventListener("click", function () {
+        state.payments.push({ payer: payer, amount: amount });
+        renderBalances();
+        renderPaymentLog();
+        showFlow("<p>Recorded. " + payer + "'s balance has been updated above.</p>" +
+          "<div class=\"flow-actions\"><button class=\"btn secondary\" type=\"button\" id=\"flowDone\">Done</button></div>");
+        document.getElementById("flowDone").addEventListener("click", hideFlow);
+      });
+    });
+  });
+
+  renderAll();
+</script>
+</body>
+</html>

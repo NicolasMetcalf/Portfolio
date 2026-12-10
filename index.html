@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nic Metcalf: Portfolio</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: #f6f7f9; color: #1a1d21; line-height: 1.55; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 2.2rem; letter-spacing: -0.02em; }
+  .sub { color: #4b5563; margin: 10px 0 36px; max-width: 680px; font-size: 1.05rem; }
+  .card { background: #fff; border: 1px solid #e3e6ea; border-radius: 14px; overflow: hidden; margin-bottom: 28px; box-shadow: 0 1px 3px rgba(16,24,40,.06); }
+  .card img { width: 100%; display: block; border-bottom: 1px solid #e3e6ea; }
+  .card .body { padding: 20px 24px 24px; }
+  .card h2 { font-size: 1.35rem; margin-bottom: 6px; }
+  .card p { color: #4b5563; margin-bottom: 16px; }
+  .links a { display: inline-block; padding: 9px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: .95rem; margin-right: 10px; }
+  .demo { background: #14532d; color: #fff; }
+  .demo:hover { background: #166534; }
+  .study { background: #eef1f4; color: #1a1d21; }
+  .study:hover { background: #e2e7ec; }
+  footer { color: #6b7280; font-size: .9rem; margin-top: 40px; }
+  @media (max-width: 600px) { h1 { font-size: 1.7rem; } .wrap { padding-top: 32px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Nic Metcalf: Portfolio</h1>
+  <p class="sub">Case studies and interactive demos of tools I designed and directed, built with an AI agent under my direction and reviewed by me on every change. Each one solves a real workflow problem in my work or life. The demos run on sample data.</p>
+
+  <div class="card">
+    <img src="screenshots/job-hunt.png" alt="Job Hunt demo screenshot">
+    <div class="body">
+      <h2>Job Hunt</h2>
+      <p>A job search operating system running three parallel pipelines, with a fresh-postings watch that verifies every listing on the employer's own page.</p>
+      <div class="links">
+        <a class="demo" href="demos/job-hunt/">Try the demo</a>
+        <a class="study" href="case-studies/job-hunt.html">Read the case study</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="screenshots/home-gym.png" alt="Home Gym demo screenshot">
+    <div class="body">
+      <h2>Home Gym</h2>
+      <p>Phone-first training and nutrition tracking built around my equipment, my program, and my constraints.</p>
+      <div class="links">
+        <a class="demo" href="demos/home-gym/">Try the demo</a>
+        <a class="study" href="case-studies/home-gym.html">Read the case study</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="screenshots/family-bill-splitter.png" alt="Family Phone Bill Splitter demo screenshot">
+    <div class="body">
+      <h2>Family Phone Bill Splitter</h2>
+      <p>Two years of family phone bills reconciled honestly, gaps flagged instead of fudged.</p>
+      <div class="links">
+        <a class="demo" href="demos/family-bill-splitter/">Try the demo</a>
+        <a class="study" href="case-studies/family-bill-splitter.html">Read the case study</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="screenshots/invoice-tracker.png" alt="Invoice Tracker demo screenshot">
+    <div class="body">
+      <h2>Invoice Tracker</h2>
+      <p>Call sheet to paid invoice for my freelance work, drafted within an hour of showtime and sent only on my approval.</p>
+      <div class="links">
+        <a class="demo" href="demos/invoice-tracker/">Try the demo</a>
+        <a class="study" href="case-studies/invoice-tracker.html">Read the case study</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>Designed and directed by Nic Metcalf. Demos use sample data; no personal information is shown.</footer>
+</div>
+</body>
+</html>

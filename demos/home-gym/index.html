@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Gym Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0e1116;
+    --surface: #171c24;
+    --surface-2: #1f2631;
+    --border: #2a3342;
+    --text: #eef2f7;
+    --muted: #93a1b5;
+    --volt: #c8f31d;
+    --red: #ff4d4d;
+    --blue: #3fa9f5;
+    --orange: #ffb02e;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 16px 96px;
+    overflow-x: hidden;
+  }
+  header { padding: 24px 0 8px; }
+  header h1 { font-size: 28px; letter-spacing: -0.5px; }
+  header h1 span { color: var(--volt); }
+  header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .demo-tag {
+    display: inline-block; margin-top: 10px; padding: 3px 10px;
+    border: 1px solid var(--border); border-radius: 999px;
+    font-size: 12px; color: var(--muted);
+  }
+  section.tab { display: none; padding-top: 16px; }
+  section.tab.active { display: block; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin-bottom: 14px;
+  }
+  .card h2 { font-size: 16px; margin-bottom: 12px; }
+  .card h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin: 14px 0 8px; }
+  .card h3:first-of-type { margin-top: 0; }
+
+  /* Scoreboard */
+  .score-row { display: flex; gap: 12px; }
+  .score-box { flex: 1; background: var(--surface-2); border-radius: 12px; padding: 12px; text-align: center; min-width: 0; }
+  .score-box .num { font-size: 24px; font-weight: 700; }
+  .score-box .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-top: 2px; }
+  .score-box.eaten .num { color: var(--volt); }
+  .score-box.burned .num { color: var(--orange); }
+  .burn-detail { font-size: 13px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
+  .burn-detail b { color: var(--text); font-weight: 600; }
+  .balance { margin-top: 10px; font-size: 14px; }
+  .balance b { color: var(--volt); }
+
+  /* Progress bars */
+  .bar-block { margin-bottom: 12px; }
+  .bar-amount { text-align: right; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .bar-track {
+    position: relative; height: 26px; background: var(--surface-2);
+    border-radius: 8px; overflow: hidden;
+  }
+  .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; transition: width 0.4s ease; }
+  .bar-fill.cal { background: var(--volt); }
+  .bar-fill.cal.over { background: var(--red); }
+  .bar-fill.pro { background: var(--red); }
+  .bar-fill.carb { background: var(--blue); }
+  .bar-name {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #0e1116;
+    mix-blend-mode: normal; text-shadow: 0 0 4px rgba(255,255,255,0.35);
+  }
+
+  /* 14-day chart */
+  .chart { display: flex; align-items: flex-end; gap: 4px; height: 110px; padding-top: 8px; }
+  .chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+  .chart .pair { display: flex; align-items: flex-end; gap: 2px; height: 88px; width: 100%; justify-content: center; }
+  .chart .b { width: 6px; border-radius: 3px 3px 0 0; }
+  .chart .b.in { background: var(--volt); }
+  .chart .b.out { background: var(--orange); }
+  .chart .day { font-size: 9px; color: var(--muted); margin-top: 4px; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  /* Gear */
+  .gear-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px;
+  }
+  .gear-item:last-child { border-bottom: none; }
+  .gear-item .note { font-size: 12px; color: var(--muted); text-align: right; flex-shrink: 0; }
+
+  /* Program */
+  .day-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .day-btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 12px; padding: 10px 4px; font-size: 13px; font-weight: 600;
+    cursor: pointer; text-align: center; line-height: 1.35;
+  }
+  .day-btn small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .day-btn.selected { border-color: var(--volt); color: var(--volt); }
+  .day-btn.selected small { color: var(--volt); }
+  .ex-item {
+    display: flex; justify-content: space-between; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px;
+  }
+  .ex-item:last-child { border-bottom: none; }
+  .ex-item .sets { color: var(--muted); font-size: 13px; white-space: nowrap; padding-top: 2px; }
+  .note-box {
+    background: var(--surface-2); border-left: 3px solid var(--volt);
+    border-radius: 8px; padding: 12px; font-size: 14px; line-height: 1.55; color: var(--text);
+  }
+
+  /* Food */
+  .meal { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .meal:last-child { border-bottom: none; }
+  .meal-top { display: flex; justify-content: space-between; gap: 10px; }
+  .meal-name { font-size: 15px; font-weight: 600; }
+  .meal-kcal { font-weight: 700; color: var(--volt); white-space: nowrap; }
+  .meal-type { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-top: 2px; }
+  .meal-macros { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .meal-assume { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 3px; }
+  form.add-meal label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+  form.add-meal input, form.add-meal select {
+    width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 16px;
+  }
+  form.add-meal button {
+    width: 100%; margin-top: 16px; padding: 13px; border: none; border-radius: 10px;
+    background: var(--volt); color: #0e1116; font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  .form-hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+  footer { margin-top: 28px; font-size: 12px; color: var(--muted); line-height: 1.6; text-align: center; }
+
+  /* Bottom tab bar */
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(14,17,22,0.96); border-top: 1px solid var(--border);
+    display: flex; max-width: 560px; margin: 0 auto;
+  }
+  nav.tabs button {
+    flex: 1; background: none; border: none; color: var(--muted);
+    padding: 14px 0 calc(14px + env(safe-area-inset-bottom));
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  nav.tabs button.active { color: var(--volt); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Home <span>Gym</span></h1>
+  <p>Training and nutrition, built around my equipment and my constraints.</p>
+  <span class="demo-tag">Demo with sample data</span>
+</header>
+
+<!-- TODAY -->
+<section class="tab active" id="tab-today">
+  <div class="card">
+    <h2>Today: energy balance</h2>
+    <div class="score-row">
+      <div class="score-box eaten">
+        <div class="num" id="kcal-eaten">0</div>
+        <div class="lbl">kcal eaten</div>
+      </div>
+      <div class="score-box burned">
+        <div class="num">2,612</div>
+        <div class="lbl">kcal burned</div>
+      </div>
+    </div>
+    <div class="burn-detail">
+      Burn breaks down as <b>1,940</b> resting + <b>672</b> active.
+      Of the active total, <b>410</b> came from this morning's workout.
+      Workout calories are shown for context and never double-counted.
+    </div>
+    <div class="balance" id="balance-line"></div>
+  </div>
+
+  <div class="card">
+    <h2>Daily targets</h2>
+    <div class="bar-block">
+      <div class="bar-amount" id="amt-cal">0 / 2,400 kcal</div>
+      <div class="bar-track">
+        <div class="bar-fill cal" id="fill-cal" style="width:0%"></div>
+        <div class="bar-name">CALORIES</div>
+      </div>
+    </div>
+    <div class="bar-block">
+      <div class="bar-amount" id="amt-pro">0 / 170 g</div>
+      <div class="bar-track">
+        <div class="bar-fill pro" id="fill-pro" style="width:0%"></div>
+        <div class="bar-name">PROTEIN</div>
+      </div>
+    </div>
+    <div class="bar-block">
+      <div class="bar-amount" id="amt-carb">0 / 100 g</div>
+      <div class="bar-track">
+        <div class="bar-fill carb" id="fill-carb" style="width:0%"></div>
+        <div class="bar-name">CARBS</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Last 14 days</h2>
+    <div class="chart" id="chart"></div>
+    <div class="legend">
+      <span><i style="background:var(--volt)"></i>Eaten</span>
+      <span><i style="background:var(--orange)"></i>Burned</span>
+    </div>
+  </div>
+</section>
+
+<!-- GEAR -->
+<section class="tab" id="tab-gear">
+  <div class="card">
+    <h2>Equipment inventory</h2>
+    <h3>Strength</h3>
+    <div class="gear-item"><span>Smith machine</span><span class="note">squat and press substitute</span></div>
+    <div class="gear-item"><span>Squat rack</span><span class="note">pull-ups and rack pulls</span></div>
+    <div class="gear-item"><span>Cable crossover</span><span class="note">dual adjustable pulleys</span></div>
+    <div class="gear-item"><span>Dumbbells</span><span class="note">5 lb steps to 100 lbs</span></div>
+    <div class="gear-item"><span>Kettlebells</span><span class="note">15 to 70 lbs</span></div>
+    <div class="gear-item"><span>Preacher curl bench</span><span class="note"></span></div>
+    <h3>Machines</h3>
+    <div class="gear-item"><span>Leg press</span><span class="note">main quad builder</span></div>
+    <div class="gear-item"><span>Lat pulldown</span><span class="note"></span></div>
+    <div class="gear-item"><span>Low row</span><span class="note"></span></div>
+    <div class="gear-item"><span>Chest press</span><span class="note"></span></div>
+    <div class="gear-item"><span>Shoulder press</span><span class="note"></span></div>
+    <div class="gear-item"><span>Leg extension / leg curl</span><span class="note"></span></div>
+    <div class="gear-item"><span>Assisted dip and chin-up</span><span class="note"></span></div>
+    <h3>Cardio</h3>
+    <div class="gear-item"><span>Peloton bike</span><span class="note"></span></div>
+    <div class="gear-item"><span>Rowing erg</span><span class="note"></span></div>
+    <div class="gear-item"><span>Stair stepper</span><span class="note"></span></div>
+    <div class="gear-item"><span>Treadmill</span><span class="note">incline walks</span></div>
+    <div class="gear-item"><span>Elliptical</span><span class="note"></span></div>
+  </div>
+  <div class="note-box">The program only prescribes what exists in this room. No exercise survives contact with missing equipment.</div>
+</section>
+
+<!-- PROGRAM -->
+<section class="tab" id="tab-program">
+  <div class="card">
+    <h2>6-day push / pull / legs</h2>
+    <div class="day-grid" id="day-grid"></div>
+    <div id="day-detail"></div>
+  </div>
+  <div class="note-box">
+    Spine-friendly by design: no barbell squats and no barbell deadlifts. The Smith machine, leg press, and supported rows carry the load instead. Every day ends with abs, alternating bodyweight and heavy weighted work. A five-day week simply drops the last day; a seventh day is optional cardio.
+  </div>
+</section>
+
+<!-- FOOD -->
+<section class="tab" id="tab-food">
+  <div class="card">
+    <h2>Today's meals</h2>
+    <div id="meal-list"></div>
+  </div>
+  <div class="card">
+    <h2>Add a meal</h2>
+    <form class="add-meal" id="add-meal-form">
+      <label for="meal-type">Meal type</label>
+      <select id="meal-type">
+        <option>Breakfast</option>
+        <option>Lunch</option>
+        <option selected>Dinner</option>
+        <option>Snack</option>
+      </select>
+      <label for="meal-desc">What did you eat?</label>
+      <input id="meal-desc" type="text" placeholder="e.g. grilled chicken with rice" autocomplete="off">
+      <button type="submit">Estimate and log</button>
+      <p class="form-hint">Describe it in plain words. The demo estimates from a small built-in lookup and states its portion assumptions. Numbers are never demanded from you.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  Demo recreation with sample data. Designed and directed by Nic Metcalf; built with an AI agent under his direction.
+</footer>
+
+<nav class="tabs">
+  <button data-tab="today" class="active">Today</button>
+  <button data-tab="gear">Gear</button>
+  <button data-tab="program">Program</button>
+  <button data-tab="food">Food</button>
+</nav>
+
+<script>
+  // ---------- Tabs ----------
+  document.querySelectorAll("nav.tabs button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("nav.tabs button").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll("section.tab").forEach(function (s) { s.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // ---------- Food data and totals ----------
+  var TARGETS = { kcal: 2400, protein: 170, carbs: 100 };
+  var BURNED = 2612;
+  var meals = [
+    { type: "Breakfast", name: "Honey nut cereal with almond milk and a banana",
+      kcal: 375, protein: 5, carbs: 83, fat: 5,
+      assume: "Assumes 1.5 cups cereal, 1 cup almond milk, one medium banana." },
+    { type: "Lunch", name: "Everything bagel with crunchy peanut butter",
+      kcal: 490, protein: 17, carbs: 64, fat: 19,
+      assume: "Assumes one large bagel and 2 tablespoons peanut butter." },
+    { type: "Snack", name: "Greek yogurt with honey",
+      kcal: 210, protein: 20, carbs: 24, fat: 3,
+      assume: "Assumes 1 cup nonfat Greek yogurt and 1 tablespoon honey." }
+  ];
+
+  function fmt(n) { return n.toLocaleString("en-US"); }
+
+  function renderMeals() {
+    var list = document.getElementById("meal-list");
+    list.innerHTML = "";
+    meals.forEach(function (m) {
+      var div = document.createElement("div");
+      div.className = "meal";
+      div.innerHTML =
+        '<div class="meal-top"><span class="meal-name"></span>' +
+        '<span class="meal-kcal">' + fmt(m.kcal) + ' kcal</span></div>' +
+        '<div class="meal-type">' + m.type + '</div>' +
+        '<div class="meal-macros">Protein ' + m.protein + ' g &middot; Carbs ' + m.carbs + ' g &middot; Fat ' + m.fat + ' g</div>' +
+        '<div class="meal-assume"></div>';
+      div.querySelector(".meal-name").textContent = m.name;
+      div.querySelector(".meal-assume").textContent = m.assume;
+      list.appendChild(div);
+    });
+  }
+
+  function renderTotals() {
+    var t = meals.reduce(function (acc, m) {
+      acc.kcal += m.kcal; acc.protein += m.protein; acc.carbs += m.carbs;
+      return acc;
+    }, { kcal: 0, protein: 0, carbs: 0 });
+
+    document.getElementById("kcal-eaten").textContent = fmt(t.kcal);
+    document.getElementById("amt-cal").textContent = fmt(t.kcal) + " / " + fmt(TARGETS.kcal) + " kcal";
+    document.getElementById("amt-pro").textContent = t.protein + " / " + TARGETS.protein + " g";
+    document.getElementById("amt-carb").textContent = t.carbs + " / " + TARGETS.carbs + " g";
+
+    var calFill = document.getElementById("fill-cal");
+    calFill.style.width = Math.min(100, t.kcal / TARGETS.kcal * 100) + "%";
+    calFill.classList.toggle("over", t.kcal > TARGETS.kcal);
+    document.getElementById("fill-pro").style.width = Math.min(100, t.protein / TARGETS.protein * 100) + "%";
+    document.getElementById("fill-carb").style.width = Math.min(100, t.carbs / TARGETS.carbs * 100) + "%";
+
+    var diff = BURNED - t.kcal;
+    document.getElementById("balance-line").innerHTML = diff >= 0
+      ? "Currently in a <b>" + fmt(diff) + " kcal deficit</b> for the day."
+      : "Currently in a <b>" + fmt(-diff) + " kcal surplus</b> for the day.";
+  }
+
+  // Small built-in estimator: keyword lookup with a sensible default.
+  var LOOKUP = [
+    { keys: ["chicken"], kcal: 420, protein: 48, carbs: 6, fat: 18, assume: "Assumes about 8 oz grilled chicken breast with light seasoning." },
+    { keys: ["rice"], kcal: 260, protein: 5, carbs: 56, fat: 1, assume: "Assumes 1.5 cups cooked rice." },
+    { keys: ["salad"], kcal: 320, protein: 12, carbs: 18, fat: 22, assume: "Assumes a large salad with dressing and some protein." },
+    { keys: ["burger"], kcal: 780, protein: 38, carbs: 42, fat: 46, assume: "Assumes a quarter-pound burger with bun and cheese." },
+    { keys: ["pizza"], kcal: 570, protein: 24, carbs: 66, fat: 22, assume: "Assumes two slices of cheese pizza." },
+    { keys: ["eggs", "omelette", "omelet"], kcal: 340, protein: 24, carbs: 4, fat: 25, assume: "Assumes three eggs with cheese and butter." },
+    { keys: ["shake", "smoothie", "protein"], kcal: 280, protein: 32, carbs: 26, fat: 5, assume: "Assumes one scoop protein powder blended with milk and fruit." },
+    { keys: ["pasta", "spaghetti"], kcal: 640, protein: 24, carbs: 92, fat: 18, assume: "Assumes 2 cups cooked pasta with sauce." },
+    { keys: ["salmon", "fish"], kcal: 460, protein: 42, carbs: 2, fat: 30, assume: "Assumes a 7 oz salmon fillet." },
+    { keys: ["sandwich"], kcal: 520, protein: 28, carbs: 48, fat: 22, assume: "Assumes a deli sandwich on a roll with cheese." }
+  ];
+
+  document.getElementById("add-meal-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var desc = document.getElementById("meal-desc").value.trim();
+    if (!desc) return;
+    var lower = desc.toLowerCase();
+    var hits = LOOKUP.filter(function (item) {
+      return item.keys.some(function (k) { return lower.indexOf(k) !== -1; });
+    });
+    var est;
+    if (hits.length) {
+      est = hits.reduce(function (acc, h) {
+        acc.kcal += h.kcal; acc.protein += h.protein; acc.carbs += h.carbs; acc.fat += h.fat;
+        acc.assume.push(h.assume);
+        return acc;
+      }, { kcal: 0, protein: 0, carbs: 0, fat: 0, assume: [] });
+      est.assume = est.assume.join(" ");
+    } else {
+      est = { kcal: 500, protein: 25, carbs: 50, fat: 18,
+        assume: "No match in the demo lookup, so this is a rough placeholder estimate for a typical meal." };
+    }
+    meals.push({
+      type: document.getElementById("meal-type").value,
+      name: desc.charAt(0).toUpperCase() + desc.slice(1),
+      kcal: est.kcal, protein: est.protein, carbs: est.carbs, fat: est.fat,
+      assume: est.assume
+    });
+    document.getElementById("meal-desc").value = "";
+    renderMeals();
+    renderTotals();
+  });
+
+  // ---------- 14-day chart (sample data) ----------
+  var energyHistory = [
+    [2380, 2650], [2510, 2705], [2290, 2480], [2640, 2890], [2415, 2620],
+    [2750, 2540], [2330, 2710], [2460, 2665], [2580, 2810], [2275, 2430],
+    [2490, 2690], [2610, 2845], [2360, 2575], [2445, 2612]
+  ];
+  var maxVal = 3000;
+  var chart = document.getElementById("chart");
+  energyHistory.forEach(function (pair, i) {
+    var col = document.createElement("div");
+    col.className = "col";
+    col.innerHTML =
+      '<div class="pair">' +
+        '<div class="b in" style="height:' + (pair[0] / maxVal * 88) + 'px"></div>' +
+        '<div class="b out" style="height:' + (pair[1] / maxVal * 88) + 'px"></div>' +
+      '</div><div class="day">' + (i === 13 ? "Today" : (13 - i) + "d") + '</div>';
+    chart.appendChild(col);
+  });
+
+  // ---------- Program ----------
+  var program = [
+    { day: "Day 1", focus: "Push A", exercises: [
+      ["Smith machine bench press", "4 x 6-8"],
+      ["Incline dumbbell press", "3 x 8-10"],
+      ["Cable fly", "3 x 12-15"],
+      ["Machine shoulder press", "3 x 8-10"],
+      ["Cable lateral raise", "3 x 12-15"],
+      ["Rope triceps pushdown", "3 x 10-12"],
+      ["Abs: cable crunch (heavy)", "3 x 10-12"]
+    ]},
+    { day: "Day 2", focus: "Pull A", exercises: [
+      ["Lat pulldown", "4 x 8-10"],
+      ["Chest-supported low row", "3 x 8-10"],
+      ["Cable straight-arm pulldown", "3 x 12-15"],
+      ["Face pull", "3 x 12-15"],
+      ["Preacher curl", "3 x 8-10"],
+      ["Incline dumbbell curl", "2 x 10-12"],
+      ["Abs: hanging knee raise", "3 x 12-15"]
+    ]},
+    { day: "Day 3", focus: "Legs A", exercises: [
+      ["Leg press", "4 x 8-10"],
+      ["Smith machine Romanian deadlift", "3 x 8-10"],
+      ["Leg extension", "3 x 12-15"],
+      ["Seated leg curl", "3 x 10-12"],
+      ["Standing calf raise", "4 x 10-12"],
+      ["Abs: decline sit-up (weighted)", "3 x 10-12"]
+    ]},
+    { day: "Day 4", focus: "Push B", exercises: [
+      ["Smith machine incline press", "4 x 6-8"],
+      ["Machine chest press", "3 x 10-12"],
+      ["Dumbbell shoulder press", "3 x 8-10"],
+      ["Cable lateral raise", "4 x 12-15"],
+      ["Overhead cable extension", "3 x 10-12"],
+      ["Assisted dip", "2 x 10-12"],
+      ["Abs: dead bug", "3 x 10 each side"]
+    ]},
+    { day: "Day 5", focus: "Pull B", exercises: [
+      ["Assisted chin-up", "4 x 6-8"],
+      ["Upper back row machine", "3 x 10-12"],
+      ["Single-arm cable row", "3 x 10-12"],
+      ["Rear delt fly", "3 x 12-15"],
+      ["Cable curl", "3 x 10-12"],
+      ["Hammer curl", "2 x 10-12"],
+      ["Abs: cable crunch (heavy)", "3 x 10-12"]
+    ]},
+    { day: "Day 6", focus: "Legs B", exercises: [
+      ["Smith machine squat (heels elevated)", "4 x 8-10"],
+      ["Leg press, feet high", "3 x 10-12"],
+      ["Walking dumbbell lunge", "2 x 10 each leg"],
+      ["Leg curl", "3 x 10-12"],
+      ["Seated calf raise", "4 x 12-15"],
+      ["Abs: plank circuit", "3 rounds"]
+    ]}
+  ];
+
+  var grid = document.getElementById("day-grid");
+  var detail = document.getElementById("day-detail");
+
+  function showDay(index) {
+    grid.querySelectorAll(".day-btn").forEach(function (b, i) {
+      b.classList.toggle("selected", i === index);
+    });
+    var d = program[index];
+    var html = "<h3>" + d.day + ": " + d.focus + "</h3>";
+    d.exercises.forEach(function (ex) {
+      html += '<div class="ex-item"><span>' + ex[0] + '</span><span class="sets">' + ex[1] + "</span></div>";
+    });
+    detail.innerHTML = html;
+  }
+
+  program.forEach(function (d, i) {
+    var btn = document.createElement("button");
+    btn.className = "day-btn";
+    btn.innerHTML = d.day + "<small>" + d.focus + "</small>";
+    btn.addEventListener("click", function () { showDay(i); });
+    grid.appendChild(btn);
+  });
+  showDay(0);
+
+  // ---------- Init ----------
+  renderMeals();
+  renderTotals();
+</script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Hunt Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --ink: #1c2430;
+    --muted: #5b6675;
+    --border: #e2e6ec;
+    --accent: #2563eb;
+    --accent-soft: #e8effe;
+    --green: #15803d;
+    --green-soft: #e6f4ea;
+    --amber: #b45309;
+    --amber-soft: #fdf0e0;
+    --violet: #6d28d9;
+    --violet-soft: #efe9fb;
+    --gray-soft: #eef1f5;
+    --radius: 14px;
+  }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+    padding: 20px 16px 32px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+
+  header { margin-bottom: 18px; }
+  .eyebrow {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 4px;
+  }
+  h1 { font-size: 30px; line-height: 1.15; }
+  .sub { color: var(--muted); margin-top: 6px; max-width: 640px; font-size: 15px; }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin: 18px 0;
+  }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+  }
+  .stat .num { font-size: 28px; font-weight: 800; line-height: 1.1; }
+  .stat .label { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .stat.accent .num { color: var(--accent); }
+  .stat.green .num { color: var(--green); }
+  .stat.violet .num { color: var(--violet); }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 18px;
+  }
+  .panel h2 { font-size: 16px; margin-bottom: 6px; }
+  .panel p { font-size: 14px; color: var(--muted); }
+
+  .watch { display: flex; gap: 14px; align-items: flex-start; }
+  .watch .dot {
+    flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--green); margin-top: 5px;
+    box-shadow: 0 0 0 4px var(--green-soft);
+  }
+  .watch .meta { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .watch .meta strong { color: var(--ink); }
+
+  .filters { margin-bottom: 6px; }
+  .filter-row {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin-bottom: 10px;
+  }
+  .filter-row .row-label {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); margin-right: 2px;
+  }
+  .tab {
+    appearance: none; border: 1px solid var(--border); background: var(--surface);
+    color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600;
+    padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  }
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .result-count { font-size: 13px; color: var(--muted); margin: 4px 0 12px; }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .card-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 10px;
+  }
+  .company { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .role { font-size: 17px; font-weight: 800; line-height: 1.25; }
+  .details { font-size: 13.5px; color: var(--muted); }
+  .details .salary { color: var(--ink); font-weight: 700; }
+  .card-foot {
+    margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .track-tag {
+    font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: var(--gray-soft); color: var(--muted); white-space: nowrap;
+  }
+  .badge {
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em;
+    text-transform: uppercase; padding: 4px 10px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge.lead { background: var(--amber-soft); color: var(--amber); }
+  .badge.applied { background: var(--accent-soft); color: var(--accent); }
+  .badge.interviewing { background: var(--violet-soft); color: var(--violet); }
+  .badge.closed { background: var(--gray-soft); color: var(--muted); }
+  .fresh-flag { color: var(--green); font-weight: 700; }
+
+  .empty {
+    grid-column: 1 / -1; text-align: center; color: var(--muted);
+    background: var(--surface); border: 1px dashed var(--border);
+    border-radius: var(--radius); padding: 32px 16px; font-size: 14px;
+  }
+
+  .docs { margin-top: 18px; }
+  .doc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+  .doc {
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    background: var(--bg);
+  }
+  .doc .doc-name { font-size: 14px; font-weight: 700; }
+  .doc .doc-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  footer {
+    margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--border);
+    font-size: 12.5px; color: var(--muted); text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 16px 12px 28px; }
+    h1 { font-size: 25px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+    .doc-list { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Portfolio Demo</div>
+    <h1>Job Hunt</h1>
+    <p class="sub">One workspace for a three-track job search: every role tracked by pipeline stage, verified on the employer's own page, with tailored documents kept alongside the roles they belong to.</p>
+  </header>
+
+  <section class="stats" aria-label="Pipeline summary">
+    <div class="stat accent"><div class="num" id="stat-total">0</div><div class="label">Roles tracked</div></div>
+    <div class="stat"><div class="num" id="stat-applied">0</div><div class="label">Applied</div></div>
+    <div class="stat violet"><div class="num" id="stat-interviewing">0</div><div class="label">Interviewing</div></div>
+    <div class="stat green"><div class="num" id="stat-fresh">0</div><div class="label">Fresh this week</div></div>
+  </section>
+
+  <section class="panel watch" aria-label="Fresh postings watch">
+    <div class="dot" aria-hidden="true"></div>
+    <div>
+      <h2>Fresh postings watch</h2>
+      <p>An automated check runs every six hours across employer career pages and applicant tracking systems. Each listing is verified on the employer's own page, never trusted from an aggregator mirror, and only roles posted within the last 24 hours that clear the pay floor for their track are surfaced. When nothing new qualifies, the watch stays silent.</p>
+      <p class="meta">Last run: <strong>today, 8:04 AM</strong> &middot; Sources checked: <strong>42 employer boards</strong> &middot; New verified leads: <strong id="watch-new">0</strong></p>
+    </div>
+  </section>
+
+  <section class="filters" aria-label="Filters">
+    <div class="filter-row" id="track-tabs">
+      <span class="row-label">Track</span>
+      <button class="tab active" data-track="all">All tracks</button>
+      <button class="tab" data-track="tech">Tech</button>
+      <button class="tab" data-track="product">Product &amp; Project</button>
+      <button class="tab" data-track="learning">Learning &amp; Development</button>
+    </div>
+    <div class="filter-row" id="status-tabs">
+      <span class="row-label">Status</span>
+      <button class="tab active" data-status="all">All statuses</button>
+      <button class="tab" data-status="lead">Lead</button>
+      <button class="tab" data-status="applied">Applied</button>
+      <button class="tab" data-status="interviewing">Interviewing</button>
+      <button class="tab" data-status="closed">Closed</button>
+    </div>
+  </section>
+
+  <p class="result-count" id="result-count"></p>
+  <main class="grid" id="cards" aria-live="polite"></main>
+
+  <section class="panel docs" aria-label="Documents">
+    <h2>Documents</h2>
+    <p>Tailored resumes per track, plus cover letters and interview prep, stored with the search instead of a downloads folder.</p>
+    <div class="doc-list">
+      <div class="doc"><div class="doc-name">Resume: IT Support</div><div class="doc-meta">Tech track &middot; updated Dec 8</div></div>
+      <div class="doc"><div class="doc-name">Resume: Associate PM</div><div class="doc-meta">Product &amp; Project track &middot; updated Dec 6</div></div>
+      <div class="doc"><div class="doc-name">Resume: Learning &amp; Development</div><div class="doc-meta">L&amp;D track &middot; updated Dec 5</div></div>
+      <div class="doc"><div class="doc-name">Cover letter: Northwind Labs</div><div class="doc-meta">Tailored draft &middot; ready for review</div></div>
+      <div class="doc"><div class="doc-name">Interview prep: Brightpath Health</div><div class="doc-meta">Questions and talking points</div></div>
+      <div class="doc"><div class="doc-name">Recruiter outreach blurbs</div><div class="doc-meta">One per track &middot; copy ready</div></div>
+    </div>
+  </section>
+
+  <footer>Demo recreation with sample data. Designed and directed by Nic Metcalf; built with an AI agent under his direction.</footer>
+
+</div>
+
+<script>
+  var TRACK_LABELS = {
+    tech: "Tech",
+    product: "Product & Project",
+    learning: "Learning & Development"
+  };
+  var STATUS_LABELS = {
+    lead: "Lead",
+    applied: "Applied",
+    interviewing: "Interviewing",
+    closed: "Closed"
+  };
+
+  // Entirely fictional sample data. daysAgo drives the "fresh" flags and stats.
+  var ROLES = [
+    { company: "Northwind Labs", role: "IT Support Specialist", track: "tech", status: "interviewing", type: "Full time", model: "Hybrid", salary: "$95k - $120k", daysAgo: 9 },
+    { company: "Brightpath Health", role: "Technical Support Engineer", track: "tech", status: "applied", type: "Full time", model: "Remote", salary: "$105k - $130k", daysAgo: 4 },
+    { company: "Cloudhaven", role: "Workplace Technology Specialist", track: "tech", status: "lead", type: "Full time", model: "Remote", salary: "$100k - $125k", daysAgo: 0 },
+    { company: "Fernway Financial", role: "Desktop Support Analyst", track: "tech", status: "applied", type: "Contract to hire", model: "On Site", salary: "$45 - $55 /hr", daysAgo: 6 },
+    { company: "Loopwire", role: "Help Desk Lead", track: "tech", status: "closed", type: "Full time", model: "Hybrid", salary: "$90k - $110k", daysAgo: 21 },
+    { company: "Harborlight Media", role: "Associate Product Manager", track: "product", status: "applied", type: "Full time", model: "Remote", salary: "$85k - $105k", daysAgo: 3 },
+    { company: "Copperfield Robotics", role: "Project Coordinator", track: "product", status: "lead", type: "Full time", model: "Hybrid", salary: "$75k - $95k", daysAgo: 1 },
+    { company: "Bluepeak Logistics", role: "Associate Project Manager", track: "product", status: "interviewing", type: "Full time", model: "Remote", salary: "$90k - $115k", daysAgo: 12 },
+    { company: "Marigold HR", role: "Junior Product Manager", track: "product", status: "closed", type: "Full time", model: "Remote", salary: "Pay not published", daysAgo: 18 },
+    { company: "Atlas Learning", role: "Learning and Development Specialist", track: "learning", status: "applied", type: "Full time", model: "Remote", salary: "$80k - $100k", daysAgo: 5 },
+    { company: "Willow Creek EdTech", role: "Customer Education Specialist", track: "learning", status: "lead", type: "Full time", model: "Remote", salary: "$70k - $90k", daysAgo: 0 },
+    { company: "Silverline Insurance", role: "Training Specialist", track: "learning", status: "applied", type: "Full time", model: "Hybrid", salary: "$75k - $95k", daysAgo: 8 },
+    { company: "Pinnacle Grocers", role: "LMS Administrator", track: "learning", status: "lead", type: "Contract", model: "Remote", salary: "$40 - $50 /hr", daysAgo: 2 },
+    { company: "Meadowbrook Systems", role: "IT Support Engineer", track: "tech", status: "lead", type: "Full time", model: "On Site", salary: "$110k - $135k", daysAgo: 1 }
+  ];
+
+  var state = { track: "all", status: "all" };
+
+  function foundLabel(daysAgo) {
+    var d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return "Found " + months[d.getMonth()] + " " + d.getDate();
+  }
+
+  function renderStats() {
+    var applied = ROLES.filter(function (r) { return r.status === "applied"; }).length;
+    var interviewing = ROLES.filter(function (r) { return r.status === "interviewing"; }).length;
+    var fresh = ROLES.filter(function (r) { return r.daysAgo <= 7; }).length;
+    var freshLeads = ROLES.filter(function (r) { return r.daysAgo <= 1 && r.status === "lead"; }).length;
+    document.getElementById("stat-total").textContent = ROLES.length;
+    document.getElementById("stat-applied").textContent = applied;
+    document.getElementById("stat-interviewing").textContent = interviewing;
+    document.getElementById("stat-fresh").textContent = fresh;
+    document.getElementById("watch-new").textContent = freshLeads;
+  }
+
+  function renderCards() {
+    var visible = ROLES.filter(function (r) {
+      var trackOk = state.track === "all" || r.track === state.track;
+      var statusOk = state.status === "all" || r.status === state.status;
+      return trackOk && statusOk;
+    });
+
+    var grid = document.getElementById("cards");
+    var count = document.getElementById("result-count");
+    count.textContent = "Showing " + visible.length + " of " + ROLES.length + " roles";
+
+    if (visible.length === 0) {
+      grid.innerHTML = '<div class="empty">No roles match these filters. Try a different track or status.</div>';
+      return;
+    }
+
+    grid.innerHTML = visible.map(function (r) {
+      var fresh = r.daysAgo <= 1 ? ' <span class="fresh-flag">New</span>' : "";
+      return '<article class="card">' +
+        '<div class="card-top">' +
+          '<div><div class="company">' + r.company + '</div>' +
+          '<div class="role">' + r.role + '</div></div>' +
+          '<span class="badge ' + r.status + '">' + STATUS_LABELS[r.status] + '</span>' +
+        '</div>' +
+        '<div class="details">' + r.type + ' &middot; ' + r.model + ' &middot; <span class="salary">' + r.salary + '</span></div>' +
+        '<div class="card-foot">' +
+          '<span>' + foundLabel(r.daysAgo) + fresh + '</span>' +
+          '<span class="track-tag">' + TRACK_LABELS[r.track] + '</span>' +
+        '</div>' +
+      '</article>';
+    }).join("");
+  }
+
+  function wireTabs(containerId, key, attr) {
+    var container = document.getElementById(containerId);
+    container.addEventListener("click", function (event) {
+      var btn = event.target.closest(".tab");
+      if (!btn) return;
+      state[key] = btn.getAttribute(attr);
+      var tabs = container.querySelectorAll(".tab");
+      tabs.forEach(function (t) { t.classList.toggle("active", t === btn); });
+      renderCards();
+    });
+  }
+
+  wireTabs("track-tabs", "track", "data-track");
+  wireTabs("status-tabs", "status", "data-status");
+  renderStats();
+  renderCards();
+</script>
+</body>
+</html>

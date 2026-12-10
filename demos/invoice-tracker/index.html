@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice Tracker Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f6f8; --card: #ffffff; --ink: #17202a; --muted: #5d6d7e;
+    --accent: #1a7f64; --accent-dark: #14634e; --line: #dde3e8;
+    --amber: #b7791f; --amber-bg: #fdf3e0; --blue: #2166ac; --blue-bg: #e8f1fa;
+    --green-bg: #e6f4ef; --grey-bg: #eef1f4; --red: #b03a2e;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 40px; }
+  header { margin-bottom: 20px; }
+  h1 { font-size: 1.7rem; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin-top: 4px; }
+  .demo-tag { display: inline-block; background: var(--amber-bg); color: var(--amber); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; vertical-align: middle; margin-left: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .stat .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+  .stat .value { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+  .stat .note { font-size: 0.85rem; color: var(--muted); }
+  .stat.outstanding .value { color: var(--amber); }
+  .stat.paid .value { color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 1.05rem; margin-bottom: 10px; }
+  .rule { border-left: 4px solid var(--accent); background: var(--green-bg); }
+  .rule p { font-size: 0.95rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 6px 14px; border-radius: 999px; font-size: 0.88rem; cursor: pointer; font-family: inherit; }
+  .chip:hover { border-color: var(--accent); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.93rem; min-width: 640px; }
+  th { text-align: left; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--line); }
+  td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .gig-title { font-weight: 600; }
+  .gig-client { color: var(--muted); font-size: 0.85rem; }
+  .money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .badge { display: inline-block; font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .badge.upcoming { background: var(--grey-bg); color: var(--muted); }
+  .badge.drafted { background: var(--blue-bg); color: var(--blue); }
+  .badge.sent { background: var(--amber-bg); color: var(--amber); }
+  .badge.paid { background: var(--green-bg); color: var(--accent-dark); }
+  .btn { border: none; border-radius: 8px; padding: 7px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-ghost { background: var(--grey-bg); color: var(--ink); }
+  .btn-ghost:hover { background: var(--line); }
+  .empty { color: var(--muted); text-align: center; padding: 24px 0; }
+  .preview { display: none; border: 2px solid var(--blue); }
+  .preview.show { display: block; }
+  .invoice { border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin: 12px 0; background: #fcfdfe; }
+  .invoice-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 12px; }
+  .invoice-head .from { font-weight: 700; font-size: 1.05rem; }
+  .invoice-head .num { color: var(--muted); text-align: right; font-size: 0.9rem; }
+  .invoice table { min-width: 0; }
+  .invoice .total-row td { font-weight: 700; font-size: 1.05rem; border-top: 2px solid var(--line); }
+  .approval-note { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+  .preview-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  form.add-gig { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; }
+  .field label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .field input { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.95rem; font-family: inherit; background: #fff; color: var(--ink); }
+  .field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .form-msg { margin-top: 12px; font-size: 0.92rem; display: none; padding: 10px 14px; border-radius: 8px; }
+  .form-msg.warn { display: block; background: var(--amber-bg); color: #7a5410; }
+  .form-msg.ok { display: block; background: var(--green-bg); color: var(--accent-dark); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(80px); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 0.92rem; opacity: 0; transition: all 0.3s ease; max-width: calc(100vw - 32px); text-align: center; z-index: 10; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 28px; }
+  @media (max-width: 560px) {
+    h1 { font-size: 1.4rem; }
+    .stat .value { font-size: 1.55rem; }
+    .card { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Invoice Tracker <span class="demo-tag">Demo</span></h1>
+    <p class="sub">From call sheet to paid, without the chase. One row per gig, rates only from the source, nothing sent without approval.</p>
+  </header>
+
+  <section class="stats" aria-label="Summary">
+    <div class="stat outstanding">
+      <div class="label">Outstanding</div>
+      <div class="value" id="stat-outstanding">$0</div>
+      <div class="note" id="stat-outstanding-note"></div>
+    </div>
+    <div class="stat paid">
+      <div class="label">Paid This Quarter</div>
+      <div class="value" id="stat-paid">$0</div>
+      <div class="note" id="stat-paid-note"></div>
+    </div>
+    <div class="stat">
+      <div class="label">Upcoming Gigs</div>
+      <div class="value" id="stat-upcoming">0</div>
+      <div class="note">Invoices draft automatically after each show.</div>
+    </div>
+  </section>
+
+  <section class="card rule">
+    <h2>The post-performance rule</h2>
+    <p>Within one hour after a performance ends, the invoice is drafted from the call-sheet rate, attached to the gig for preview, and held for review. Drafting is automated; sending is not. Every invoice goes out only after explicit approval, because the best time to invoice is while the show is still fresh, and the worst invoice is one with a guessed rate.</p>
+  </section>
+
+  <section class="card preview" id="preview-card" aria-live="polite">
+    <h2>Invoice preview</h2>
+    <div class="invoice" id="invoice-body"></div>
+    <p class="approval-note">This draft has not been sent. Review the line item and total, then approve to send it to the client.</p>
+    <div class="preview-actions">
+      <button class="btn btn-primary" id="approve-btn" type="button">Approve and send</button>
+      <button class="btn btn-ghost" id="dismiss-btn" type="button">Keep as draft</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Gigs</h2>
+    <div class="filters" id="filters" role="group" aria-label="Filter by status"></div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Gig</th>
+            <th>Rate (call sheet)</th>
+            <th>Invoice</th>
+            <th>Status</th>
+            <th>Sent</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="gig-rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty-msg" style="display:none;">No gigs with this status right now.</p>
+  </section>
+
+  <section class="card">
+    <h2>Add a gig</h2>
+    <form class="add-gig" id="add-form">
+      <div class="field">
+        <label for="f-title">Gig title</label>
+        <input id="f-title" type="text" placeholder="e.g. Riverside Summer Concert" required>
+      </div>
+      <div class="field">
+        <label for="f-client">Client</label>
+        <input id="f-client" type="text" placeholder="e.g. Riverside Arts Council" required>
+      </div>
+      <div class="field">
+        <label for="f-date">Date</label>
+        <input id="f-date" type="date" required>
+      </div>
+      <div class="field">
+        <label for="f-rate">Rate from call sheet ($)</label>
+        <input id="f-rate" type="number" min="0" step="1" placeholder="Leave blank if unknown">
+      </div>
+      <button class="btn btn-primary" type="submit">Add gig</button>
+    </form>
+    <p class="form-msg" id="form-msg" role="alert"></p>
+  </section>
+
+  <footer>Demo recreation with sample data. Designed and directed by Nic Metcalf; built with an AI agent under his direction.</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  var STATUSES = {
+    upcoming: "Upcoming",
+    drafted: "Invoice Drafted",
+    sent: "Sent Awaiting Payment",
+    paid: "Paid"
+  };
+
+  var gigs = [
+    { id: 1, date: "2026-10-03", title: "Harbor Lights Gala", client: "Harbor Lights Foundation", rate: 850, invoice: 101, status: "paid", sent: "2026-10-04" },
+    { id: 2, date: "2026-10-17", title: "Northgate Conference Keynote Set", client: "Northgate Events Group", rate: 1200, invoice: 102, status: "paid", sent: "2026-10-18" },
+    { id: 3, date: "2026-11-07", title: "Maplewood Autumn Festival", client: "Maplewood Parks Department", rate: 600, invoice: 103, status: "paid", sent: "2026-11-08" },
+    { id: 4, date: "2026-11-21", title: "Cedar Point Corporate Holiday Party", client: "Cedar Point Hospitality", rate: 950, invoice: 104, status: "sent", sent: "2026-11-22" },
+    { id: 5, date: "2026-12-05", title: "Winterbrook Charity Auction", client: "Winterbrook Children's Fund", rate: 700, invoice: 105, status: "sent", sent: "2026-12-06" },
+    { id: 6, date: "2026-12-12", title: "Lakeside Resort New Year Preview", client: "Lakeside Resort and Spa", rate: 1100, invoice: 106, status: "drafted", sent: null },
+    { id: 7, date: "2027-01-09", title: "Beacon Hill Winter Ball", client: "Beacon Hill Social Club", rate: 900, invoice: null, status: "upcoming", sent: null },
+    { id: 8, date: "2027-01-23", title: "Summit Ridge Trade Show", client: "Summit Ridge Media", rate: 750, invoice: null, status: "upcoming", sent: null }
+  ];
+
+  var nextId = 9;
+  var nextInvoice = 107;
+  var activeFilter = "all";
+  var previewGigId = null;
+
+  function money(n) {
+    return "$" + n.toLocaleString("en-US");
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return "Not sent";
+    var parts = iso.split("-");
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+
+  function todayIso() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(function () { t.classList.remove("show"); }, 3200);
+  }
+
+  function renderStats() {
+    var outstanding = gigs.filter(function (g) { return g.status === "sent"; });
+    var outstandingTotal = outstanding.reduce(function (sum, g) { return sum + g.rate; }, 0);
+    document.getElementById("stat-outstanding").textContent = money(outstandingTotal);
+    document.getElementById("stat-outstanding-note").textContent =
+      outstanding.length === 0 ? "Nothing awaiting payment." :
+      outstanding.length + (outstanding.length === 1 ? " invoice" : " invoices") + " sent and unpaid.";
+
+    var now = new Date();
+    var quarterStartMonth = Math.floor(now.getMonth() / 3) * 3;
+    var quarterStart = new Date(now.getFullYear(), quarterStartMonth, 1);
+    var paidThisQuarter = gigs.filter(function (g) {
+      if (g.status !== "paid") return false;
+      var p = g.date.split("-");
+      var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      return d >= quarterStart && d <= now;
+    });
+    /* Sample data is set in late 2026, so if the current quarter has no
+       sample payments, fall back to the most recent quarter that does. */
+    if (paidThisQuarter.length === 0) {
+      var paid = gigs.filter(function (g) { return g.status === "paid"; })
+        .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+      if (paid.length > 0) {
+        var latest = paid[0].date.split("-");
+        var qm = Math.floor((Number(latest[1]) - 1) / 3) * 3;
+        paidThisQuarter = paid.filter(function (g) {
+          var p = g.date.split("-");
+          return Number(p[0]) === Number(latest[0]) && Math.floor((Number(p[1]) - 1) / 3) * 3 === qm;
+        });
+      }
+    }
+    var paidTotal = paidThisQuarter.reduce(function (sum, g) { return sum + g.rate; }, 0);
+    document.getElementById("stat-paid").textContent = money(paidTotal);
+    document.getElementById("stat-paid-note").textContent =
+      paidThisQuarter.length + (paidThisQuarter.length === 1 ? " gig" : " gigs") + " paid in full.";
+
+    var upcoming = gigs.filter(function (g) { return g.status === "upcoming"; }).length;
+    document.getElementById("stat-upcoming").textContent = upcoming;
+  }
+
+  function renderFilters() {
+    var wrap = document.getElementById("filters");
+    wrap.innerHTML = "";
+    var options = [{ key: "all", label: "All" }].concat(
+      Object.keys(STATUSES).map(function (k) { return { key: k, label: STATUSES[k] }; })
+    );
+    options.forEach(function (opt) {
+      var count = opt.key === "all" ? gigs.length :
+        gigs.filter(function (g) { return g.status === opt.key; }).length;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip" + (activeFilter === opt.key ? " active" : "");
+      btn.textContent = opt.label + " (" + count + ")";
+      btn.addEventListener("click", function () {
+        activeFilter = opt.key;
+        render();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderRows() {
+    var tbody = document.getElementById("gig-rows");
+    tbody.innerHTML = "";
+    var visible = gigs
+      .filter(function (g) { return activeFilter === "all" || g.status === activeFilter; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+
+    document.getElementById("empty-msg").style.display = visible.length === 0 ? "block" : "none";
+
+    visible.forEach(function (g) {
+      var tr = document.createElement("tr");
+
+      var tdDate = document.createElement("td");
+      tdDate.textContent = fmtDate(g.date);
+      tr.appendChild(tdDate);
+
+      var tdGig = document.createElement("td");
+      var title = document.createElement("div");
+      title.className = "gig-title";
+      title.textContent = g.title;
+      var client = document.createElement("div");
+      client.className = "gig-client";
+      client.textContent = g.client;
+      tdGig.appendChild(title);
+      tdGig.appendChild(client);
+      tr.appendChild(tdGig);
+
+      var tdRate = document.createElement("td");
+      tdRate.className = "money";
+      tdRate.textContent = money(g.rate);
+      tr.appendChild(tdRate);
+
+      var tdInvoice = document.createElement("td");
+      tdInvoice.textContent = g.invoice ? "Invoice " + g.invoice : "Not drafted";
+      tr.appendChild(tdInvoice);
+
+      var tdStatus = document.createElement("td");
+      var badge = document.createElement("span");
+      badge.className = "badge " + g.status;
+      badge.textContent = STATUSES[g.status];
+      tdStatus.appendChild(badge);
+      tr.appendChild(tdStatus);
+
+      var tdSent = document.createElement("td");
+      tdSent.textContent = g.sent ? fmtDate(g.sent) : "Not sent";
+      tr.appendChild(tdSent);
+
+      var tdAction = document.createElement("td");
+      if (g.status === "upcoming") {
+        var draftBtn = document.createElement("button");
+        draftBtn.type = "button";
+        draftBtn.className = "btn btn-ghost";
+        draftBtn.textContent = "Draft invoice";
+        draftBtn.addEventListener("click", function () { draftInvoice(g.id); });
+        tdAction.appendChild(draftBtn);
+      } else if (g.status === "drafted") {
+        var reviewBtn = document.createElement("button");
+        reviewBtn.type = "button";
+        reviewBtn.className = "btn btn-primary";
+        reviewBtn.textContent = "Review draft";
+        reviewBtn.addEventListener("click", function () { showPreview(g.id); });
+        tdAction.appendChild(reviewBtn);
+      } else if (g.status === "sent") {
+        var paidBtn = document.createElement("button");
+        paidBtn.type = "button";
+        paidBtn.className = "btn btn-ghost";
+        paidBtn.textContent = "Mark paid";
+        paidBtn.addEventListener("click", function () {
+          g.status = "paid";
+          toast("Invoice " + g.invoice + " marked paid. Nice.");
+          render();
+        });
+        tdAction.appendChild(paidBtn);
+      }
+      tr.appendChild(tdAction);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function render() {
+    renderStats();
+    renderFilters();
+    renderRows();
+  }
+
+  function draftInvoice(id) {
+    var g = gigs.find(function (x) { return x.id === id; });
+    if (!g) return;
+    if (!g.invoice) {
+      g.invoice = nextInvoice;
+      nextInvoice += 1;
+    }
+    g.status = "drafted";
+    render();
+    showPreview(id);
+    toast("Invoice " + g.invoice + " drafted from the call-sheet rate. Held for your review.");
+  }
+
+  function showPreview(id) {
+    var g = gigs.find(function (x) { return x.id === id; });
+    if (!g) return;
+    previewGigId = id;
+    var body = document.getElementById("invoice-body");
+    body.innerHTML =
+      '<div class="invoice-head">' +
+        '<div><div class="from">SuperSpatial LLC</div><div>Performance and technical services</div></div>' +
+        '<div class="num">Invoice ' + g.invoice + '<br>Project date: ' + fmtDate(g.date) + '</div>' +
+      '</div>' +
+      '<p style="margin-bottom:12px;">Billed to: <strong></strong></p>' +
+      '<table><thead><tr><th>Description</th><th style="text-align:right;">Amount</th></tr></thead>' +
+      '<tbody>' +
+        '<tr><td class="line-desc"></td><td class="money" style="text-align:right;">' + money(g.rate) + '</td></tr>' +
+        '<tr class="total-row"><td>Total due</td><td class="money" style="text-align:right;">' + money(g.rate) + '</td></tr>' +
+      '</tbody></table>';
+    body.querySelector("strong").textContent = g.client;
+    body.querySelector(".line-desc").textContent = g.title + " performance fee";
+    var card = document.getElementById("preview-card");
+    card.classList.add("show");
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function hidePreview() {
+    previewGigId = null;
+    document.getElementById("preview-card").classList.remove("show");
+  }
+
+  document.getElementById("approve-btn").addEventListener("click", function () {
+    var g = gigs.find(function (x) { return x.id === previewGigId; });
+    if (!g) return;
+    g.status = "sent";
+    g.sent = todayIso();
+    hidePreview();
+    render();
+    toast("Invoice " + g.invoice + " sent to " + g.client + ". Now awaiting payment.");
+  });
+
+  document.getElementById("dismiss-btn").addEventListener("click", function () {
+    hidePreview();
+    toast("Draft kept. Nothing was sent.");
+  });
+
+  document.getElementById("add-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var title = document.getElementById("f-title").value.trim();
+    var client = document.getElementById("f-client").value.trim();
+    var date = document.getElementById("f-date").value;
+    var rateRaw = document.getElementById("f-rate").value.trim();
+    var msg = document.getElementById("form-msg");
+
+    if (rateRaw === "") {
+      msg.className = "form-msg warn";
+      msg.textContent = "What is the rate on the call sheet for \"" + title + "\"? Rates are never guessed. Add the call-sheet rate and submit again, and the gig will be saved.";
+      document.getElementById("f-rate").focus();
+      return;
+    }
+
+    var rate = Number(rateRaw);
+    if (isNaN(rate) || rate < 0) {
+      msg.className = "form-msg warn";
+      msg.textContent = "That rate does not look like a number. Check the call sheet and try again.";
+      return;
+    }
+
+    gigs.push({
+      id: nextId, date: date, title: title, client: client,
+      rate: rate, invoice: null, status: "upcoming", sent: null
+    });
+    nextId += 1;
+    activeFilter = "all";
+    render();
+    msg.className = "form-msg ok";
+    msg.textContent = "Gig added: " + title + " for " + client + " at " + money(rate) + ". The invoice will draft within an hour after the show.";
+    event.target.reset();
+  });
+
+  render();
+</script>
+</body>
+</html>
