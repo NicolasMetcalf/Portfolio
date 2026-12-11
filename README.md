@@ -33,3 +33,11 @@ Call sheet to paid invoice for my freelance work, drafted within an hour of show
 ![Invoice Tracker demo](screenshots/invoice-tracker.png)
 
 [Case study](case-studies/invoice-tracker.md) · [Interactive demo](https://nicolasmetcalf.github.io/Portfolio/demos/invoice-tracker/)
+
+## Travel Planner
+
+Flights, hotels, and drive-or-fly math for a group in one search, with fares priced for your date plus or minus a day.
+
+![Travel Planner demo](screenshots/travel-planner.png)
+
+[Case study](case-studies/travel-planner.md) · [Interactive demo](https://nicolasmetcalf.github.io/Portfolio/demos/travel-planner/)
