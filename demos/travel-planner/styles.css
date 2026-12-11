@@ -1,0 +1,117 @@
+/* VOICE: editorial travel journal meets departure board; calm, printed-itinerary confidence
+   IDEA: a beautifully typeset itinerary, not a booking-site funnel
+   PICTURE: warm paper, deep teal band with a brass dotted flight path, serif display type
+   COLOUR and TYPE: paper cream, ink, deep teal, brass accent, sage for best price;
+   Fraunces serif headings, Inter body, tabular numerals for prices
+   LAYOUT: one column up to 780px, form first, results stacked below like itinerary pages */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f3ec,#10151a);
+  --ink:light-dark(#17202a,#ece7dc);
+  --mute:light-dark(#6b6a61,#a49e8f);
+  --line:light-dark(#e2dacb,#2a3138);
+  --card:light-dark(#fffdf8,#171d23);
+  --soft:light-dark(#f0eadd,#1c242c);
+  --teal:light-dark(#0e4d4a,#0d3a38);
+  --tealt:light-dark(#0e4d4a,#7fc4bd);
+  --brass:light-dark(#b07d24,#d9a84e);
+  --brassbtn:light-dark(#9a6b1c,#c9973f);
+  --good:light-dark(#3f7a4e,#8fce9f);
+  --goodbg:light-dark(#e7f0e4,#1a2b1f);
+  --warnbg:light-dark(#f6ecd7,#2e2716);
+  --warn:light-dark(#7a5a17,#e3c07a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;margin:0;font-weight:600;letter-spacing:-.01em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:44px;padding:0 16px;font-weight:500;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--brass)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 12px;font-size:16px}
+input::placeholder{color:var(--mute)}
+.wrap{max-width:780px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Header: deep teal band, brass route line, printed-itinerary double rule */
+.sky{background:var(--teal);color:#f5efe1;padding:40px 0 96px;position:relative;overflow:hidden}
+.sky::after{content:"";position:absolute;left:0;right:0;bottom:26px;border-top:1px solid rgba(245,239,225,.35);box-shadow:0 4px 0 -3px rgba(245,239,225,.35)}
+.sky h1{font-size:clamp(36px,6.5vw,54px);font-weight:600}
+.sky p{margin:10px 0 0;opacity:.88;max-width:520px;font-size:17px}
+.sky svg{position:absolute;right:-10px;top:16px;width:360px;height:150px;opacity:.8}
+.sky svg path{stroke:var(--brass)}
+.sky svg circle{fill:var(--brass)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;position:relative}
+.ghost{background:transparent;border-color:rgba(245,239,225,.45);color:#f5efe1}
+.ghost:hover{border-color:var(--brass);background:rgba(245,239,225,.08)}
+.badge{display:inline-block;background:var(--brass);color:#17202a;border-radius:20px;font-size:13px;padding:0 8px;margin-left:6px;font-weight:700}
+
+main.wrap{margin-top:-68px;position:relative;padding-bottom:56px}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:6px;padding:22px 24px;margin-bottom:16px;box-shadow:0 10px 28px light-dark(rgba(60,48,20,.10),rgba(0,0,0,.4))}
+.hd{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:0 0 14px}
+.seg{display:flex;gap:0;margin-bottom:18px;border-bottom:2px solid var(--line)}
+.seg button{flex:1;border:0;border-radius:0;background:transparent;min-height:42px;color:var(--mute);font-weight:600;letter-spacing:.02em;position:relative}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{color:var(--tealt)}
+.seg button[aria-pressed=true]::after{content:"";position:absolute;left:12%;right:12%;bottom:-2px;height:3px;background:var(--brass);border-radius:2px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:8px}
+label,.lb{display:block;font-size:13px;font-weight:600;letter-spacing:.04em;margin-bottom:6px}
+.lb small,label small{color:var(--mute);font-weight:400;margin-left:4px;letter-spacing:0}
+.date{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;font-weight:400;padding:0 12px;min-height:46px}
+.date.empty span{color:var(--mute)}
+.leg{background:var(--soft);border:1px dashed var(--line);border-radius:8px;padding:14px;margin-bottom:10px}
+.leg .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.link{border:0;background:none;color:var(--tealt);min-height:36px;padding:0 6px;font-weight:600}
+.link:hover{color:var(--brass)}
+.danger{color:#b3402e}
+.step{display:flex;align-items:center;gap:16px}
+.step button{width:44px;padding:0;border-radius:50%;font-size:20px;border-color:var(--brass);color:var(--brass)}
+.step b{font:600 32px Fraunces,Georgia,serif;min-width:36px;text-align:center}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.go{width:100%;background:var(--brassbtn);border-color:var(--brassbtn);color:#fffdf8;font-size:17px;font-weight:700;letter-spacing:.03em;min-height:56px;border-radius:8px;margin:6px 0 20px;box-shadow:0 8px 20px light-dark(rgba(154,107,28,.30),rgba(0,0,0,.45))}
+.go:hover:not(:disabled){background:var(--brass);border-color:var(--brass)}
+.codebar{display:flex;gap:8px;margin-bottom:6px}
+.codebar input{font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.14em}
+.msg{font-size:14px;margin:0 0 12px}
+.ok{color:var(--good)}.bad{color:#b3402e}
+@media(max-width:600px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+
+/* Calendar pop-up */
+#cal{position:absolute;z-index:50;width:300px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--brass);border-radius:8px;padding:14px;box-shadow:0 16px 40px rgba(23,32,42,.25)}
+#cal .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-family:Fraunces,Georgia,serif;font-size:17px;font-weight:600}
+#cal .ch button{width:40px;min-height:40px;padding:0;border:0}
+#cal .gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+#cal .dw{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);padding:4px 0;text-transform:uppercase}
+#cal .d{min-height:38px;padding:0;border:0;border-radius:50%;font-weight:400;font-variant-numeric:tabular-nums}
+#cal .d:hover:not(:disabled){background:var(--soft)}
+#cal .d.today{outline:1px solid var(--brass);outline-offset:-1px}
+#cal .d.sel{background:var(--teal);color:#f5efe1;font-weight:700}
+
+/* Results: itinerary pages with ticket-stub rows */
+.res h2{font-size:28px}
+.card h2{font-size:28px}
+.sub{font-size:14px;color:var(--mute);margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-size:13px;font-weight:600;background:var(--soft);color:var(--tealt);padding:3px 12px;border-radius:20px;white-space:nowrap;border:1px solid var(--line)}
+.chip.g{background:var(--goodbg);color:var(--good);border-color:transparent}
+.r{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px dashed var(--line)}
+.r:last-child{border-bottom:0}
+.r .m{flex:1}
+.r p{margin:0}.r .s{font-size:13px;color:var(--mute)}
+.r .p{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.r .p p:first-child{font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:600}
+.r.best{background:linear-gradient(to right,var(--goodbg),transparent 70%);margin:0 -12px;padding-left:12px;padding-right:12px;border-radius:6px}
+.r.best .p p:first-child{color:var(--good)}
+.sec{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:18px 0 2px}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.tot div{background:var(--teal);color:#f5efe1;border-radius:6px;padding:14px 16px;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.tot b{display:block;font:600 clamp(24px,4vw,30px) Fraunces,Georgia,serif;letter-spacing:0;text-transform:none;margin-top:2px}
+.tip{background:var(--warnbg);color:var(--warn);border-left:3px solid var(--brass);border-radius:0 8px 8px 0;padding:11px 14px;font-size:14px;margin-top:12px}
+.rec{border-top:3px solid var(--brass);background:var(--soft)}
+.note{font-size:13px;color:var(--mute);margin:0 0 14px;font-style:italic}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .grow{flex:1;font-size:14px;color:var(--mute);min-width:160px}
+.code{font:700 26px ui-monospace,Menlo,monospace;letter-spacing:.22em;background:var(--soft);color:var(--tealt);padding:6px 16px;border-radius:8px;border:1px dashed var(--brass)}
+#out a{color:var(--tealt);font-weight:600}
+.load{text-align:center;padding:30px 0;color:var(--mute)}
